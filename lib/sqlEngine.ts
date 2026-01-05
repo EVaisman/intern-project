@@ -5,9 +5,14 @@ let db: Database | null = null;
 
 export async function initializeSQL() {
   if (!SQL) {
-    SQL = await initSqlJs({
-      locateFile: (file) => `https://sql.js.org/dist/${file}`
-    });
+    try {
+      SQL = await initSqlJs({
+        locateFile: (file) => `https://sql.js.org/dist/${file}`
+      });
+    } catch (error: any) {
+      console.error('Failed to initialize SQL.js:', error);
+      throw new Error(`Failed to load SQL.js: ${error?.message || 'Unknown error'}`);
+    }
   }
   return SQL;
 }
@@ -49,12 +54,17 @@ export async function executeQuery(query: string): Promise<QueryResult> {
 }
 
 export async function loadCSVData(data: any[], tableName: string = 'tablename') {
-  if (!db) {
-    db = await createDatabase();
-  }
+  try {
+    if (!db) {
+      db = await createDatabase();
+    }
 
-  if (!db) {
-    throw new Error('Failed to create database');
+    if (!db) {
+      throw new Error('Failed to create database');
+    }
+  } catch (error: any) {
+    console.error('Failed to create database:', error);
+    throw new Error(`Database initialization failed: ${error?.message || 'Unknown error'}`);
   }
 
   if (data.length === 0) {

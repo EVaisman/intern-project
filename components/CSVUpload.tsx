@@ -13,13 +13,21 @@ const CSVUpload = forwardRef(({ onDataLoaded }: CSVUploadProps, ref) => {
   useImperativeHandle(ref, () => ({
     loadSampleData: async () => {
       try {
+        setError(null);
+        setLoading(true);
         const response = await fetch('/sample-data-10mb.csv');
+        if (!response.ok) {
+          throw new Error(`Failed to fetch sample data: ${response.status} ${response.statusText}`);
+        }
         const blob = await response.blob();
         const file = new (File as any)([blob], 'sample-data-10mb.csv', { type: 'text/csv' }) as File;
-        await processFile(file);
         setFile(file);
-      } catch (error) {
+        await processFile(file);
+      } catch (error: any) {
+        const errorMessage = error?.message || 'Failed to load sample data';
         console.error('Failed to load sample data:', error);
+        setError(errorMessage);
+        setLoading(false);
         throw error;
       }
     }

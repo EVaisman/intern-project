@@ -31,18 +31,25 @@ export default function Home() {
 
   const runEndToEndTest = async () => {
     setIsRunningTest(true);
+    setQueryResult(null);
     try {
-      if (csvUploadRef.current?.loadSampleData) {
-        await csvUploadRef.current.loadSampleData();
-
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        if (sqlQueryRef.current?.runTestQuery) {
-          await sqlQueryRef.current.runTestQuery();
-        }
+      if (!csvUploadRef.current?.loadSampleData) {
+        throw new Error('CSV upload component not ready');
       }
-    } catch (error) {
+      
+      await csvUploadRef.current.loadSampleData();
+
+      // Wait for data to be fully loaded and database initialized
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      if (!sqlQueryRef.current?.runTestQuery) {
+        throw new Error('SQL query component not ready');
+      }
+      
+      await sqlQueryRef.current.runTestQuery();
+    } catch (error: any) {
       console.error('Test failed:', error);
+      alert(`Test failed: ${error?.message || 'Unknown error'}. Check the console for details.`);
     } finally {
       setIsRunningTest(false);
     }
