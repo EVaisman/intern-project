@@ -20,6 +20,13 @@ const nextConfig = {
       type: 'asset/resource',
     });
 
+    // Fix for lucide-react: prevent webpack from incorrectly optimizing barrel exports
+    // This prevents the "is not a constructor" error
+    if (config.optimization && config.optimization.usedExports) {
+      // Disable usedExports optimization which causes constructor errors with lucide-react
+      config.optimization.usedExports = false;
+    }
+
     return config;
   },
 };
